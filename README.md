@@ -1,0 +1,77 @@
+# propguard
+
+Deterministic pre-trade risk guardrails for prop-firm traders and LLM trading agents.
+
+Most "AI trading bots" let a language model decide and send orders. propguard does the opposite: the model (or you) proposes a trade, and a pure, deterministic engine decides whether it is allowed and how big it can be, using exact `Decimal` arithmetic and declarative rule presets.
+
+**propguard does not find trades, predict markets or promise profits.** It stops you from breaking the rules that blow funded accounts: daily loss limits, max loss, news windows, spreads, poor reward-to-risk after costs and overtrading.
+
+## Install
+
+```bash
+pip install propguard  # not yet published; for now: pip install .
+```
+
+No runtime dependencies. Python 3.11+.
+
+## Example
+
+```python
+from datetime import datetime, timezone
+from decimal import Decimal as D
+from propguard import Account, Instrument, Proposal, Quote, evaluate, load_preset
+
+now = datetime.now(timezone.utc)
+decision = evaluate(
+    rules=load_preset("ftmo_2step"),
+    account=Account(initial_balance=D("100000"), day_start_balance=D("100000"),
+                    equity=D("100000"), high_water_equity=D("100000")),
+    proposal=Proposal(symbol="EURUSD", side="BUY", stop_loss=D("1.0980"),
+                      take_profit=D("1.1040"), horizon_minutes=60, entry=D("1.10005")),
+    quote=Quote(symbol="EURUSD", bid=D("1.10000"), ask=D("1.10005"), time=now),
+    instrument=Instrument(symbol="EURUSD", contract_size=D("100000"), min_lots=D("0.01"),
+                          lot_step=D("0.01"), max_lots=D("50"), commission_per_lot_round_trip=D("5")),
+    at=now,
+)
+print(decision.approved, decision.reasons, decision.sizing)
+```
+
+A rejected proposal lists **every** rule it breaks, so a human or an agent can explain the `WAIT`.
+
+## Rules
+
+| Reason | Meaning |
+| --- | --- |
+| `ACCOUNT_HALTED` | Trading is halted for this account |
+| `STALE_QUOTE` | Quote older than `max_quote_age_seconds` (or from the future) |
+| `SESSION_CLOSED` | Outside the preset's session windows |
+| `NEWS_WINDOW` / `NEWS_WINDOW_CROSSING` | Inside, or the trade horizon reaches, a news blackout |
+| `DAY_RESET_CROSSING` | The horizon crosses the firm's daily reset |
+| `POSITION_LIMIT` | Too many open positions |
+| `LOSS_STREAK` | Too many consecutive losses |
+| `SPREAD_LIMIT` | Spread wider than `max_spread_bps` |
+| `ENTRY_DRIFT` | Market moved away from the proposed entry |
+| `PRICE_GEOMETRY` | Stop and target on the wrong side of the entry |
+| `RR_TOO_LOW` | Reward-to-risk below `min_net_rr` after slippage and commission |
+| `SIZE_TOO_SMALL` | Risk budget cannot fund the minimum lot |
+| `DAILY_LOSS_BUDGET` | A stop-out would breach the daily loss floor |
+| `MAX_LOSS_BUDGET` | A stop-out would breach the max loss floor (static or trailing) |
+
+Malformed input (naive datetimes, unknown side, mismatched symbols) raises `ValueError` instead of returning a decision.
+
+## Presets
+
+Presets are TOML files with exact string numbers. Bundled: `ftmo_2step` and `conservative_sessions`. Load your own with `load_preset("path/to/plan.toml")`.
+
+Firm limits in presets come from public terms and can change: **verify them against your firm's current rules.** Values marked as defaults are a conservative plan, not firm rules.
+
+## Roadmap
+
+- MCP server so Claude Code, Cursor and other agents can call `evaluate` as a tool.
+- Auditable SQLite journal of proposals, decisions and post-mortems.
+- Paper simulator and more presets (contributions welcome).
+- Broker and data adapters, read-only by default.
+
+## License
+
+MIT

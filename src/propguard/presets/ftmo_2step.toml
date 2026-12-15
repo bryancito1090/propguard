@@ -1,0 +1,22 @@
+# FTMO 2-Step style limits. Firm rules: verify against the current official terms before use.
+# Firm rule: daily floor = balance at the day reset - 5% of initial balance; max loss floor = 90% of initial balance.
+name = "ftmo_2step"
+version = "1"
+daily_loss_limit = "0.05"
+max_loss_limit = "0.10"
+max_loss_mode = "static"
+day_reset_timezone = "Europe/Prague"
+
+# Conservative defaults below are NOT firm rules; tune them to your own plan.
+forbid_day_reset_crossing = true
+risk_per_trade = "0.005"
+min_net_rr = "1.5"
+max_spread_bps = "10"
+slippage_bps = "1"
+max_entry_drift_bps = "5"
+max_open_positions = 1
+max_consecutive_losses = 3
+max_quote_age_seconds = 5
+news_before_minutes = 30
+news_after_minutes = 15
+safety_buffer = "0.0025"

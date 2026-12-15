@@ -1,0 +1,24 @@
+# Example personal plan: London/New York overlap only, weekdays, with a trailing max loss.
+name = "conservative_sessions"
+version = "1"
+daily_loss_limit = "0.03"
+max_loss_limit = "0.06"
+max_loss_mode = "trailing"
+day_reset_timezone = "UTC"
+forbid_day_reset_crossing = true
+risk_per_trade = "0.0025"
+min_net_rr = "2"
+max_spread_bps = "5"
+slippage_bps = "1"
+max_entry_drift_bps = "3"
+max_open_positions = 1
+max_consecutive_losses = 2
+max_quote_age_seconds = 5
+news_before_minutes = 30
+news_after_minutes = 15
+safety_buffer = "0.0025"
+
+[session]
+timezone = "America/New_York"
+weekdays = [0, 1, 2, 3, 4]
+windows = [["08:00", "11:00"]]
