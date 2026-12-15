@@ -4,18 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "propguard"
-version = "0.1.0"
+version = "0.1.1"
 description = "Deterministic pre-trade risk guardrails for prop-firm traders and LLM trading agents"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["mcp>=2.3,<3"]
 classifiers = ["Programming Language :: Python :: 3", "Topic :: Office/Business :: Financial :: Investment"]
 
 [project.optional-dependencies]
-mcp = ["mcp>=2.3,<3"]
+mcp = []  # kept so existing "propguard[mcp]" installs keep working
 
 [project.scripts]
+propguard = "propguard.cli:main"
 propguard-mcp = "propguard.mcp_server:main"
 
 [tool.setuptools.packages.find]

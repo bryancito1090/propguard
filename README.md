@@ -1,5 +1,7 @@
 # propguard
 
+<!-- mcp-name: io.github.bryancito1090/propguard -->
+
 Deterministic pre-trade risk guardrails for prop-firm traders and LLM trading agents.
 
 Most "AI trading bots" let a language model decide and send orders. propguard does the opposite: the model (or you) proposes a trade, and a pure, deterministic engine decides whether it is allowed and how big it can be, using exact `Decimal` arithmetic and declarative rule presets.
@@ -9,11 +11,10 @@ Most "AI trading bots" let a language model decide and send orders. propguard do
 ## Install
 
 ```bash
-pip install propguard           # core, no dependencies
-pip install "propguard[mcp]"    # plus the MCP server for AI agents
+pip install propguard
 ```
 
-No runtime dependencies. Python 3.11+.
+Python 3.11+. The engine itself imports only the standard library; the `mcp` dependency is used only by the MCP server.
 
 ## Example
 
@@ -42,14 +43,13 @@ A rejected proposal lists **every** rule it breaks, so a human or an agent can e
 ## Use it from an AI agent (MCP)
 
 ```bash
-pip install "propguard[mcp]"
-claude mcp add propguard -- propguard-mcp   # Claude Code
+claude mcp add propguard -- uvx propguard mcp   # Claude Code, no install step
 ```
 
 Other MCP clients (Cursor, Codex, Hermes...) use the same stdio command:
 
 ```json
-{"mcpServers": {"propguard": {"command": "propguard-mcp"}}}
+{"mcpServers": {"propguard": {"command": "uvx", "args": ["propguard", "mcp"]}}}
 ```
 
 Tools: `list_presets`, `get_preset` and `evaluate_trade`. They are read-only: the server has no tool that places orders, and every answer carries `"orders_sent": false`. Rejections come with a plain-language explanation per reason, and malformed input (floats, missing fields, naive timestamps) returns a tool error the model can correct.

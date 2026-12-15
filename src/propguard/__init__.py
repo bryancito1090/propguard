@@ -6,4 +6,4 @@ from propguard.presets import available as available_presets, load as load_prese
 
 __all__ = ["evaluate", "load_preset", "available_presets", "Account", "Decision", "Instrument", "NewsEvent",
            "Proposal", "Quote", "Rules", "SessionWindow"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
