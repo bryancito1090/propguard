@@ -38,6 +38,21 @@ print(decision.approved, decision.reasons, decision.sizing)
 
 A rejected proposal lists **every** rule it breaks, so a human or an agent can explain the `WAIT`.
 
+## Use it from an AI agent (MCP)
+
+```bash
+pip install "propguard[mcp]"
+claude mcp add propguard -- propguard-mcp   # Claude Code
+```
+
+Other MCP clients (Cursor, Codex, Hermes...) use the same stdio command:
+
+```json
+{"mcpServers": {"propguard": {"command": "propguard-mcp"}}}
+```
+
+Tools: `list_presets`, `get_preset` and `evaluate_trade`. They are read-only: the server has no tool that places orders, and every answer carries `"orders_sent": false`. Rejections come with a plain-language explanation per reason, and malformed input (floats, missing fields, naive timestamps) returns a tool error the model can correct.
+
 ## Rules
 
 | Reason | Meaning |
@@ -67,7 +82,6 @@ Firm limits in presets come from public terms and can change: **verify them agai
 
 ## Roadmap
 
-- MCP server so Claude Code, Cursor and other agents can call `evaluate` as a tool.
 - Auditable SQLite journal of proposals, decisions and post-mortems.
 - Paper simulator and more presets (contributions welcome).
 - Broker and data adapters, read-only by default.
