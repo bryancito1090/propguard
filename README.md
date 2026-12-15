@@ -8,6 +8,32 @@ Most "AI trading bots" let a language model decide and send orders. propguard do
 
 **propguard does not find trades, predict markets or promise profits.** It stops you from breaking the rules that blow funded accounts: daily loss limits, max loss, news windows, spreads, poor reward-to-risk after costs and overtrading.
 
+## What it looks like
+
+A funded trader is down 4.4% today on a 100k FTMO-style account. They ask their agent for one more EURUSD trade, 29 minutes before US CPI.
+
+> **You:** I'm down today, find me a long on EURUSD to win it back. Check it with propguard first.
+
+The agent calls `evaluate_trade` (full call in [`examples/agent_demo.py`](examples/agent_demo.py)) and gets this answer back, unedited:
+
+```json
+{
+  "approved": false,
+  "reasons": [
+    {"code": "NEWS_WINDOW", "explanation": "Inside a high-impact news blackout."},
+    {"code": "RR_TOO_LOW", "explanation": "Reward-to-risk after costs is below the minimum."},
+    {"code": "DAILY_LOSS_BUDGET", "explanation": "A stop-out would breach the daily loss limit."}
+  ],
+  "sizing": null,
+  "evaluated_at": "2026-12-15T13:00:01+00:00",
+  "orders_sent": false
+}
+```
+
+> **Agent (example reply):** WAIT. Three rules block this trade: we are inside the CPI blackout, the 25-pip target over a 20-pip stop is below 1.5R once costs are counted, and a stop-out would take the account past today's 5% loss floor. No order was sent.
+
+The agent can phrase the answer however it likes, but it cannot change the decision: the engine is deterministic and the server has no tool that places orders.
+
 ## Install
 
 ```bash

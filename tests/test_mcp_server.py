@@ -79,3 +79,26 @@ class McpServerTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(server is None, "install propguard[mcp] to run MCP tests")
+class ReadmeDemoTests(unittest.IsolatedAsyncioTestCase):
+    async def test_readme_demo_output_is_what_the_server_returns(self):
+        import importlib.util
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "examples" / "agent_demo.py"
+        if not path.exists():
+            self.skipTest("source checkout only")
+        spec = importlib.util.spec_from_file_location("agent_demo", path)
+        demo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(demo)
+        result = await demo.run()
+        self.assertFalse(result["approved"])
+        self.assertEqual([r["code"] for r in result["reasons"]],
+                         ["NEWS_WINDOW", "RR_TOO_LOW", "DAILY_LOSS_BUDGET"])
+        self.assertIsNone(result["sizing"])
+        self.assertFalse(result["orders_sent"])
+        readme = (path.parents[1] / "README.md").read_text()
+        for reason in result["reasons"]:
+            self.assertIn(f'{{"code": "{reason["code"]}", "explanation": "{reason["explanation"]}"}}', readme)
