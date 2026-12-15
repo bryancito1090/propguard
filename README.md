@@ -78,6 +78,10 @@ Other MCP clients (Cursor, Codex, Hermes...) use the same stdio command:
 {"mcpServers": {"propguard": {"command": "uvx", "args": ["propguard", "mcp"]}}}
 ```
 
+[![propguard MCP server](https://glama.ai/mcp/servers/bryancito1090/propguard/badge)](https://glama.ai/mcp/servers/bryancito1090/propguard)
+
+On its [Glama listing](https://glama.ai/mcp/servers/bryancito1090/propguard) you can browse the server's tools, check its quality score and try it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
+
 Tools: `list_presets`, `get_preset` and `evaluate_trade`. They are read-only: the server has no tool that places orders, and every answer carries `"orders_sent": false`. Rejections come with a plain-language explanation per reason, and malformed input (floats, missing fields, naive timestamps) returns a tool error the model can correct.
 
 ## Rules
