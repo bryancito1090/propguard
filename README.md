@@ -9,7 +9,8 @@ Most "AI trading bots" let a language model decide and send orders. propguard do
 ## Install
 
 ```bash
-pip install propguard  # not yet published; for now: pip install .
+pip install propguard           # core, no dependencies
+pip install "propguard[mcp]"    # plus the MCP server for AI agents
 ```
 
 No runtime dependencies. Python 3.11+.
